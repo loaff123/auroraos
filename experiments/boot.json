@@ -1,0 +1,42 @@
+{
+  "sha256": "dee0c7f4e36d026c01f4e6f734b6d2fc325f4b143ad3409656e39bebfe6886de",
+  "pack": "6674c837daef893e91d67f7cff252691bc465a9e8a68fbf052a749ef9857981b",
+  "cycles": 1846,
+  "traps": [
+    {
+      "cycle": 1224,
+      "cause": 2147483655,
+      "pc": 32792,
+      "mode": 0,
+      "addr": 0
+    },
+    {
+      "cycle": 1319,
+      "cause": 7,
+      "pc": 32788,
+      "mode": 0,
+      "addr": 12288
+    },
+    {
+      "cycle": 1628,
+      "cause": 8,
+      "pc": 32808,
+      "mode": 0,
+      "addr": 0
+    },
+    {
+      "cycle": 1711,
+      "cause": 8,
+      "pc": 32816,
+      "mode": 0,
+      "addr": 0
+    },
+    {
+      "cycle": 1794,
+      "cause": 8,
+      "pc": 32824,
+      "mode": 0,
+      "addr": 0
+    }
+  ]
+}

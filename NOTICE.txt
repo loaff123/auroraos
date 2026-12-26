@@ -1,0 +1,1 @@
+Original teaching kernel, user applications, board simulator and test code. All rights reserved. No third-party firmware or code is bundled. LLVM 19 is used locally via its C API under Apache-2.0 with LLVM exceptions. Python is installed separately under the PSF license.
