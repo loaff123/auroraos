@@ -1,19 +1,23 @@
-# AuroraOS · A03 research checkpoint
+# AuroraOS · Deadline lab
 
-**English** · Run real RV32 machine code on a small software board. The first workload misses a drawing deadline when a compute job runs before the lock holder. Enabling priority inheritance on identical inputs advances the frame from logical tick 18 to tick 7, at a cost to the compute job. This is a development release. The interactive trace viewer and the full kernel API are pending.
+A user-mode gauge stalls while a logger holds a mutex. Open the A04 replay, select frame **03** and switch from **Fixed** to **Inheritance**. At deadline 11 the fixed run still shows the previous character. The paired run has submitted the third character at tick 10. Switch back and press Play to see it finally arrive at tick 19. Use the arrow keys to inspect individual ticks. Try load 31 as a control. Expand the inspector for trap PCs and a downloadable pair.
 
-## Build and verify
+## Reproduce on Linux
 
-Debian Linux x86-64, Python 3.12.16, LLVM shared library libLLVM.so.19.1 with the RISC-V MC backend, GNU coreutils. Install these from the system distribution. No Python packages required. From the project root, run the following commands. The last one includes a rebuild, ten isolated boots, corrupted samples, the paired study and artifact verification.
+Install Python 3.12, libLLVM.so.19.1 with RISC-V MC, GNU binutils and coreutils from the OS distribution. Versions are recorded in deps/runtime.lock. There are no pip packages for the core. Run these commands from the repository root with Python assertions enabled.
 
 ```bash
 bash build.sh
-python3 src/board.py dist/start.bin dist/init.pack
-python3 experiment.py
+python3 live.py boot
 bash tests/reproduce.sh
+python3 build.py
 ```
 
-The quick boot prints a build ID followed by TF=U. T marks timer preemption. F identifies termination of the program attempting a forbidden store. The resumed program checks a private word and emits =U. Check experiments/cold.json for all ten traces. The first policy pair is in experiments/paired.json after rebuilding. experiments/summary.json contains counts, SHA-256 and the first pair's metrics. The event file can be regenerated locally without a network, graphics acceleration, system virtualization, host mounts or elevated permissions.
+The first two commands are the quick boot. The third rebuilds all four milestones, checks the images and raw logs, boots the integrated guest ten times in fresh processes, checks negative controls, repeats all 34 load pairs and builds the viewer. A single boot is capped at 250000 simulated steps and the A04 batch at 90 seconds. The last command independently regenerates dist/auroraos/index.html and dist/auroraos-pages.zip from experiments/live.json. Open the HTML directly. A browser replays four recorded pairs. The CLI executes the RV32 instructions. The optional command below repeats the suite with the cloud image's Qt and Slicer fixture. It uses an ephemeral loopback subpath and requires the directory layout in tests/qt.sh.
+
+```bash
+bash tests/reproduce.sh --browser
+```
 
 ```mermaid
 flowchart TD
@@ -28,22 +32,27 @@ flowchart TD
   B --> V[Independent validator]
 ```
 
-## What runs
+[A04 methods, outcomes and failures](A04.md) · [Software board and prior experiments](REPORT.md) · [Rights](NOTICE.txt)
 
-- The board starts in machine mode at zero with no firmware. src/assemble.py calls the installed LLVM MC assembler and extracts one relocation-free executable text section. src/link.py places separately assembled user images at fixed 512-byte offsets. kernel/first.S is the A01 serial smoke test. kernel/start.S is the A02 timer and isolation test. kernel/experiment.S executes the A03 policy comparison on the same instruction decoder. [Board scope and report](REPORT.md). [Rights](NOTICE.txt).
-- A02 and A03 are separate kernels. A02 validates a hardware-model timer and user context save. A03 uses deterministic user work calls as scheduling points, with assembly implementing ready state, lock ownership, waiting, donation, release, dispatch and exit. The host passes parameters and extracts guest-generated records. A03 draws one three-character gauge frame. The late frame is measured in logical work calls. No timing claims about hardware.
-- Known gaps include dynamic page allocation and reclamation, general sleeping and logical-time services, integrated periodic timer scheduling, multi-frame gauge playback, browser inspection and richer diagnostics. No nested locks. Single hart, one mutex and one waiter. These experiments do not establish a complete operating system.
+No firmware, QEMU, hardware virtualization or GPU required. This is a single-hart teaching subset with banked user memory, one lock and a logical clock. The included board is the simulator. The assembly guest handles scheduling, allocation, sleep, wake, faults and frame submission. The 34 pairs produced 65 late frames under fixed priorities and 12 with inheritance. No inference about hardware timing.
 
 ## 中文
 
-这是开发检查点。用系统 LLVM 汇编真实的 RV32 机器码，在项目自研的软件板上运行。A02 验证定时器抢占、用户态非法访问隔离和上下文恢复。A03 在内核中执行三任务调度，工作系统调用推进逻辑时间。第一个案例在固定优先级下第 18 步提交，继承优先级后第 7 步提交，中优先级任务的就绪等待增加。结果不能换算成真实硬件时间。
+打开 A04 回放，选择第 03 帧。固定优先级下，第 11 个逻辑时钟已到截止时间，计算任务仍在运行，绘图任务正等待记录任务持有的锁。切换到优先级继承，同一帧已于第 10 个时钟提交。切回原策略，点击播放可看到第 19 个时钟才提交。方向键逐步查看，负载 31 是无竞争对照。展开明细可查看源码位置、串口字符和下载配对记录。
 
-在 Linux 项目根目录使用 Python 3.12.16 与 libLLVM.so.19.1，无需 pip 依赖。
+在 Linux 安装 Python 3.12、带 RISC-V 汇编器的 libLLVM.so.19.1、GNU binutils 和 coreutils。核心无需 pip。依赖版本见 deps/runtime.lock。在项目根目录依次执行构建、快速启动、完整验证和展示包重建。
 
 ```bash
 bash build.sh
-python3 experiment.py
+python3 live.py boot
 bash tests/reproduce.sh
+python3 build.py
 ```
 
-最后一条命令重建并运行十次冷启动、34 对调度负载和反例检查。完整事件随运行写入 experiments/paired.json。当前只有固定映射和单帧字符输出。动态页分配回收、睡眠与时间接口、统一定时器调度、连续多帧和交互网页仍未通过验收。
+直接打开 dist/auroraos/index.html。静态包是 dist/auroraos-pages.zip。网页离线回放四对内核实测记录。命令行在自研软件板执行真实 RV32 指令。可选浏览器验证使用 tests/qt.sh 指定的云端 Qt 和 Slicer 环境。
+
+```bash
+bash tests/reproduce.sh --browser
+```
+
+同一内核负责时钟抢占、页分配回收、用户隔离、睡眠唤醒、互斥锁和绘图提交。限单核、单锁、单等待者，采用分区式用户地址空间。十次冷启动一致。34 对负载每种策略各提交 272 帧，分别超期 65 和 12 帧。默认案例计算任务的就绪等待从 0 增到 2。逻辑时钟不代表硬件耗时。完整方法、失败样本和边界见 A04.md 与 REPORT.md。

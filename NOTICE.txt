@@ -1,1 +1,2 @@
 Original teaching kernel, user applications, board simulator and test code. All rights reserved. No third-party firmware or code is bundled. LLVM 19 is used locally via its C API under Apache-2.0 with LLVM exceptions. Python is installed separately under the PSF license.
+Test-only system dependencies include GNU readelf (GPLv3+), Qt 5 (LGPLv3), PyQt5 (GPLv3) and a Slicer Qt Designer plugin (Slicer license). The demo uses original embedded code, original guest-generated traces and system fonts. No testing runtimes are distributed.
