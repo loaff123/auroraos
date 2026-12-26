@@ -1,5 +1,7 @@
 # AuroraOS · Deadline lab
 
+[Open the verified A04 replay](https://loaff123.github.io/auroraos/)
+
 A user-mode gauge stalls while a logger holds a mutex. Open the A04 replay, select frame **03** and switch from **Fixed** to **Inheritance**. At deadline 11 the fixed run still shows the previous character. The paired run has submitted the third character at tick 10. Switch back and press Play to see it finally arrive at tick 19. Use the arrow keys to inspect individual ticks. Try load 31 as a control. Expand the inspector for trap PCs and a downloadable pair.
 
 ## Reproduce on Linux
