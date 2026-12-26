@@ -1,5 +1,0 @@
-Python 3.12.16
-libLLVM.so.19.1  (LLVM RISC-V MC)
-GNU readelf 2.44
-third-party packages = none
-Optional web fixture only = PyQt5, Qt Designer form plugin from Slicer 5.12.4, Qt WebEngine 5.15.2 (Chromium 83), software offscreen

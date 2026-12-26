@@ -1,8 +1,0 @@
-__pycache__/
-dist/
-experiments/paired.json
-experiments/live.json
-experiments/live-cold.json
-experiments/*.png
-experiments/web*.log
-experiments/browser-*.json

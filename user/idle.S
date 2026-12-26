@@ -1,2 +1,0 @@
-idle:
- j idle
